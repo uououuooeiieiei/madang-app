@@ -11,9 +11,9 @@ def load_data():
     if not os.path.exists('book_madang.csv'): return None, None, None
 
     # CSV 읽기 (공백 제거 옵션 사용)
-    df_book = pd.read_csv('book_madang.csv', skipinitialspace=True)
-    df_cust = pd.read_csv('customer_madang.csv', skipinitialspace=True)
-    df_orders = pd.read_csv('orders_madang.csv', skipinitialspace=True)
+    df_book = pd.read_csv('Book_madang.csv', skipinitialspace=True)
+    df_cust = pd.read_csv('Customer_madang.csv', skipinitialspace=True)
+    df_orders = pd.read_csv('Orders_madang.csv', skipinitialspace=True)
 
     # [핵심 기능] '강영인' 고객이 명단에 없으면 자동 추가
     if '강영인' not in df_cust['name'].values:
