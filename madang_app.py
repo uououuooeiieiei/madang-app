@@ -7,17 +7,17 @@ import os
 # 1. 데이터 로드 및 '강영인' 자동 추가 로직
 # -------------------------------------------------------------
 def load_data():
-    # 파일이 없으면 빈 값 리턴
-    if not os.path.exists('book_madang.csv'): return None, None, None
+    # 파일명 대소문자 정확히 일치시킴 (Book_madang.csv 등)
+    if not os.path.exists('Book_madang.csv'): return None, None, None
 
-    # CSV 읽기 (공백 제거 옵션 사용)
+    # CSV 읽기 (대문자 B, C, O 주의!)
     df_book = pd.read_csv('Book_madang.csv', skipinitialspace=True)
     df_cust = pd.read_csv('Customer_madang.csv', skipinitialspace=True)
     df_orders = pd.read_csv('Orders_madang.csv', skipinitialspace=True)
 
     # [핵심 기능] '강영인' 고객이 명단에 없으면 자동 추가
     if '강영인' not in df_cust['name'].values:
-        # 새 ID 생성 (기존 최대값 + 1)
+        # 새 ID 생성
         new_id = df_cust['custid'].max() + 1
         
         # 새 고객 데이터 생성
@@ -31,8 +31,8 @@ def load_data():
         # 데이터 합치기
         df_cust = pd.concat([df_cust, new_user], ignore_index=True)
         
-        # CSV 파일에 저장 (영구 반영, 한글 깨짐 방지)
-        df_cust.to_csv('customer_madang.csv', index=False, encoding='utf-8-sig')
+        # ★ 저장할 때도 정확한 파일명 사용
+        df_cust.to_csv('Customer_madang.csv', index=False, encoding='utf-8-sig')
         print(f"🎉 신규 고객 '강영인' (ID:{new_id}) 자동 추가 완료!")
 
     return df_book, df_cust, df_orders
@@ -41,12 +41,12 @@ def load_data():
 # 2. 앱 화면 구성
 # -------------------------------------------------------------
 st.set_page_config(page_title="마당서점", layout="wide")
-st.title("📚 마당서점 관리 시스템")
+st.title("📚 마당서점 관리 시스템 (Final)")
 
 df_book, df_cust, df_orders = load_data()
 
 if df_book is None:
-    st.error("CSV 파일이 없습니다! book_madang.csv 등을 폴더에 넣어주세요.")
+    st.error("오류: Book_madang.csv 파일이 없습니다. 파일명의 대소문자를 확인해주세요!")
     st.stop()
 
 # 탭 메뉴
@@ -93,15 +93,15 @@ with tab1:
 with tab2:
     st.subheader("💳 새로운 주문 등록")
     
-    # 고객 선택 (ID : 이름)
+    # 고객 선택
     cust_list = [f"{row['custid']} : {row['name']}" for i, row in df_cust.iterrows()]
     sel_cust = st.selectbox("구매 고객", cust_list)
     
-    # 책 선택 (ID : 책제목 : 가격)
+    # 책 선택
     book_list = [f"{row['bookid']} : {row['bookname']} : {row['price']}원" for i, row in df_book.iterrows()]
     sel_book = st.selectbox("구매 서적", book_list)
     
-    # 가격 입력 (기본값: 책 정가)
+    # 가격 입력
     default_price = int(sel_book.split(" : ")[2].replace("원",""))
     sale_price = st.number_input("판매 가격", value=default_price, step=100)
     
@@ -122,8 +122,8 @@ with tab2:
         
         df_orders = pd.concat([df_orders, new_row], ignore_index=True)
         
-        # 파일 저장
-        df_orders.to_csv('orders_madang.csv', index=False, encoding='utf-8-sig')
+        # ★ 저장할 때도 정확한 파일명 사용 (Orders_madang.csv)
+        df_orders.to_csv('Orders_madang.csv', index=False, encoding='utf-8-sig')
         
         st.balloons()
         st.success(f"주문 저장 완료! (주문번호: {new_oid})")
